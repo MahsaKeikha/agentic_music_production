@@ -1,2 +1,16 @@
-from AGENTS import concept_agent,composition_agent,arrangement_agent,production_agent,rights_agent
-def run(c): return {'concept':concept_agent.run(c),'composition':composition_agent.run(c),'arrangement':arrangement_agent.run(c),'production':production_agent.run(c),'rights':rights_agent.run(c)}
+from AGENTS import arrangement_agent, composition_agent, concept_agent, production_agent, rights_agent
+from safety.policy import authorize
+
+
+def run(case: dict) -> dict:
+    result = {
+        "concept": concept_agent.run(case),
+        "composition": composition_agent.run(case),
+        "arrangement": arrangement_agent.run(case),
+        "production": production_agent.run(case),
+        "rights": rights_agent.run(case),
+    }
+    governance = authorize("release_support_package", case.get("governance", {}))
+    result["governance"] = governance
+    result["released"] = governance["allowed"]
+    return result
